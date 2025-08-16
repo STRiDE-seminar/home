@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRiDE - セラピスト向けセミナー団体</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #4fc3f7;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .mobile-menu-btn span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 3px;
+        }
+
+        .mobile-menu-btn.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .mobile-menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 300px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1001;
+            padding-top: 80px;
+        }
+
+        .mobile-nav.active {
+            right: 0;
+        }
+
+        .mobile-nav-links {
+            list-style: none;
+            padding: 2rem;
+        }
+
+        .mobile-nav-links li {
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav-links a:hover {
+            color: #4fc3f7;
+            transform: translateX(10px);
+        }
+
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .cta-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            margin-top: -20px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 -5px 30px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Seminars Section */
+        .seminar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .seminar-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+
+        .seminar-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .seminar-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        }
+
+        .seminar-status {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4);
+        }
+
+        .seminar-content {
+            padding: 2rem;
+        }
+
+        .seminar-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .seminar-instructor {
+            color: #4fc3f7;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .seminar-date {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .seminar-button {
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .seminar-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+        }
+
+        /* Archive Section */
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .archive-item {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .archive-item:hover {
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .archive-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .archive-instructor {
+            color: #4fc3f7;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .archive-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* About Section */
+        .about-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            color: #666;
+        }
+
+        /* SNS Section */
+        .sns-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .sns-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .instagram {
+            background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            color: white;
+        }
+
+        .tiktok {
+            background: #000;
+            color: white;
+        }
+
+        .sns-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .contact-item {
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .seminar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sns-links {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">STRiDE</div>
+            <ul class="nav-links">
+                <li><a href="#home">ホーム</a></li>
+                <li><a href="#seminars">セミナー</a></li>
+                <li><a href="#archive">アーカイブ</a></li>
+                <li><a href="#about">私たちについて</a></li>
+                <li><a href="#sns">SNS</a></li>
+                <li><a href="#contact">お問い合わせ</a></li>
+            </ul>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-overlay" onclick="toggleMobileMenu()"></div>
+        <div class="mobile-nav">
+            <ul class="mobile-nav-links">
+                <li><a href="#home" onclick="toggleMobileMenu()">🏠 ホーム</a></li>
+                <li><a href="#seminars" onclick="toggleMobileMenu()">📚 セミナー</a></li>
+                <li><a href="#archive" onclick="toggleMobileMenu()">📁 アーカイブ</a></li>
+                <li><a href="#about" onclick="toggleMobileMenu()">ℹ️ 私たちについて</a></li>
+                <li><a href="#sns" onclick="toggleMobileMenu()">📱 SNS</a></li>
+                <li><a href="#contact" onclick="toggleMobileMenu()">✉️ お問い合わせ</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <h1 class="fade-in-up">STRiDE</h1>
+                <div class="hero-subtitle fade-in-up">知識をつなぎ、技術につなげる</div>
+                <div class="hero-description fade-in-up">
+                    理学療法士・柔道整復師をはじめとするセラピストの皆さまのスキルアップを支援する専門セミナー団体です。<br>
+                    最新のエビデンスと実践的な技術を学び、患者様により良いケアを提供しましょう。
+                </div>
+                <a href="#seminars" class="cta-button fade-in-up">最新セミナーを見る</a>
+            </div>
+        </section>
+
+        <div class="main-content">
+            <section id="seminars" class="section">
+                <div class="container">
+                    <h2 class="section-title">開催予定セミナー</h2>
+                    <div class="seminar-grid">
+                        <div class="seminar-card">
+                            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="セミナー画像" class="seminar-image">
+                            <div class="seminar-status">参加者受付中</div>
+                            <div class="seminar-content">
+                                <h3 class="seminar-title">運動器リハビリテーションの最新エビデンス</h3>
+                                <div class="seminar-instructor">田中 健太郎 先生</div>
+                                <div class="seminar-date">2025年9月15日（日）14:00~16:00</div>
+                                <a href="#" class="seminar-button">詳細・申込</a>
+                            </div>
+                        </div>
+                        
+                        <div class="seminar-card">
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="セミナー画像" class="seminar-image">
+                            <div class="seminar-status">参加者受付中</div>
+                            <div class="seminar-content">
+                                <h3 class="seminar-title">スポーツ外傷における柔道整復術の応用</h3>
+                                <div class="seminar-instructor">佐藤 美穂 先生</div>
+                                <div class="seminar-date">2025年9月22日（日）10:00~12:00</div>
+                                <a href="#" class="seminar-button">詳細・申込</a>
+                            </div>
+                        </div>
+
+                        <div class="seminar-card">
+                            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="セミナー画像" class="seminar-image">
+                            <div class="seminar-status">開催予定</div>
+                            <div class="seminar-content">
+                                <h3 class="seminar-title">高齢者のフレイル予防とリハビリテーション</h3>
+                                <div class="seminar-instructor">鈴木 良平 先生 / 山田 花子 先生</div>
+                                <div class="seminar-date">2025年10月6日（日）13:00~17:00</div>
+                                <a href="#" class="seminar-button">詳細・申込</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="archive" class="section" style="background: #f8f9fa;">
+                <div class="container">
+                    <h2 class="section-title">過去のセミナーアーカイブ</h2>
+                    <div class="archive-grid">
+                        <div class="archive-item">
+                            <h3 class="archive-title">脳卒中リハビリテーションの実践的アプローチ</h3>
+                            <div class="archive-instructor">中村 一郎 先生</div>
+                            <div class="archive-date">2025年7月20日開催</div>
+                        </div>
+                        
+                        <div class="archive-item">
+                            <h3 class="archive-title">腰痛治療における手技療法の効果</h3>
+                            <div class="archive-instructor">伊藤 次郎 先生</div>
+                            <div class="archive-date">2025年6月15日開催</div>
+                        </div>
+                        
+                        <div class="archive-item">
+                            <h3 class="archive-title">小児発達における理学療法の役割</h3>
+                            <div class="archive-instructor">高橋 三郎 先生</div>
+                            <div class="archive-date">2025年5月10日開催</div>
+                        </div>
+
+                        <div class="archive-item">
+                            <h3 class="archive-title">呼吸リハビリテーションの基礎から応用</h3>
+                            <div class="archive-instructor">渡辺 四郎 先生</div>
+                            <div class="archive-date">2025年4月18日開催</div>
+                        </div>
+
+                        <div class="archive-item">
+                            <h3 class="archive-title">関節可動域訓練の効果的な実施方法</h3>
+                            <div class="archive-instructor">小林 五郎 先生</div>
+                            <div class="archive-date">2025年3月12日開催</div>
+                        </div>
+
+                        <div class="archive-item">
+                            <h3 class="archive-title">スポーツ復帰のための機能評価</h3>
+                            <div class="archive-instructor">松本 六郎 先生</div>
+                            <div class="archive-date">2025年2月25日開催</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="about" class="section">
+                <div class="container">
+                    <h2 class="section-title">STRiDEについて</h2>
+                    <div class="about-content">
+                        <p class="about-text">
+                            STRiDEは、理学療法士、柔道整復師をはじめとするセラピストの皆さまの継続的な学習とスキルアップを支援することを目的として設立されたセミナー団体です。
+                        </p>
+                        <p class="about-text">
+                            私たちは、最新のエビデンスに基づいた実践的な知識と技術を提供し、セラピストの皆さまがより質の高いケアを患者様に提供できるよう支援しています。経験豊富な講師陣による質の高いセミナーを通じて、専門性の向上と仲間同士のネットワーク構築をサポートいたします。
+                        </p>
+                        <p class="about-text">
+                            私たちのビジョンは、すべてのセラピストが最新の知識と技術にアクセスでき、患者様により良い治療を提供できる環境を創造することです。STRiDEと共に、一歩ずつ前進していきましょう。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sns" class="section" style="background: #f8f9fa;">
+                <div class="container">
+                    <h2 class="section-title">SNS</h2>
+                    <p style="text-align: center; margin-bottom: 2rem; color: #666;">
+                        最新情報やセミナーの様子をSNSでも配信しています。ぜひフォローしてください！
+                    </p>
+                    <div class="sns-links">
+                        <a href="#" class="sns-button instagram">
+                            <span>📷</span>
+                            Instagram
+                        </a>
+                        <a href="#" class="sns-button tiktok">
+                            <span>🎵</span>
+                            TikTok
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">STRiDE</div>
+                <p class="footer-text">
+                    セラピストの皆さまのスキルアップをサポートする専門セミナー団体
+                </p>
+                <div class="contact-info">
+                    <div class="contact-item">📧 info@stride-seminar.jp</div>
+                    <div class="contact-item">📞 03-1234-5678</div>
+                    <div class="contact-item">🏢 東京都渋谷区〇〇 1-2-3</div>
+                </div>
+                <p>&copy; 2025 STRiDE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // スムーススクロール
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // スクロール時のヘッダー背景変化
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(255, 255, 255, 0.98)';
+            } else {
+                header.style.background = 'rgba(255, 255, 255, 0.95)';
+            }
+        });
+
+        // 要素の表示アニメーション
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.8s ease-out';
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.seminar-card, .archive-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            observer.observe(el);
+        });
+
+        // モバイルメニューの制御
+        function toggleMobileMenu() {
+            const mobileNav = document.querySelector('.mobile-nav');
+            const mobileOverlay = document.querySelector('.mobile-overlay');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            
+            mobileNav.classList.toggle('active');
+            mobileOverlay.classList.toggle('active');
+            mobileMenuBtn.classList.toggle('active');
+            
+            // スクロールを制御
+            if (mobileNav.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // ウィンドウサイズ変更時の処理
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                const mobileNav = document.querySelector('.mobile-nav');
+                const mobileOverlay = document.querySelector('.mobile-overlay');
+                const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+                
+                mobileNav.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+                mobileMenuBtn.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>
